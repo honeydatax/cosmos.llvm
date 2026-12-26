@@ -1,17 +1,17 @@
-﻿using System;
+﻿using Cosmos.HAL;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using Sys = Cosmos.System;
 
-
-using System;
-using System.Collections.Generic;
-//using Cosmos.System;
 
 namespace LLVMVirtualMachine
 {
     public class Kernel : Sys.Kernel
     {
+        Sys.FileSystem.CosmosVFS fs;
+
         Dictionary<string, int> registers =
             new Dictionary<string, int>();
 
@@ -24,30 +24,52 @@ namespace LLVMVirtualMachine
 
         protected override void BeforeRun()
         {
+            fs = new Sys.FileSystem.CosmosVFS();
+            Sys.FileSystem.VFS.VFSManager.RegisterVFS(fs);
+
+
             Console.BackgroundColor=ConsoleColor.White;
             Console.ForegroundColor = ConsoleColor.Black;
             Console.Clear();
             
 
-            program = new string[]
-            {
-                "alloca a",
-                "alloca b",
-                "store 10 a",
-                "store 20 b",
-                "load a r1",
-                "load b r2",
-                "add r1 r2 r3",
-                "mul r3 2 r4",
-                "print r4",
-                "ret"
-            };
-
-            Console.WriteLine("Program loaded.");
+            
         }
 
         protected override void Run()
         {
+            Console.Write("File name: ");
+            string filename = "0:\\" + Console.ReadLine();
+
+            if (filename == null || filename.Length == 0)
+                filename = "my.asm";
+
+            string[] lines = new string[3000];
+
+            // Load existing file or create an empty document
+            string[] lines2 = new string[0];
+            if (File.Exists(filename))
+            {
+                string content = File.ReadAllText(filename);
+                content = content.Replace("\r", "");
+                string[] parts = content.Split('\n');
+                program = new string[parts.Length];
+                string s = "";
+                int Counters = 0;
+                foreach (string line in parts)
+                {
+                    s = line.Trim();
+                    if (s != "")
+                    {
+                        program[Counters] = s;
+
+                        Counters++;
+                    }
+                }
+            }
+                        
+             
+
             registers.Clear();
             memory.Clear();
 
